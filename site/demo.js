@@ -70,3 +70,17 @@ video.addEventListener('play', playbackState)
 video.addEventListener('pause', playbackState)
 motion.addEventListener('change', showFilm)
 showFilm()
+
+const gettingStarted = document.querySelector('#get-started')
+let highlightTimer
+document
+  .querySelector('a[href="#get-started"]')
+  .addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    clearTimeout(highlightTimer)
+    gettingStarted.classList.add('highlighted')
+    highlightTimer = setTimeout(
+      () => gettingStarted.classList.remove('highlighted'),
+      1400,
+    )
+  })

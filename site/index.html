@@ -141,11 +141,28 @@
         filter: drop-shadow(0 20px 26px #0005);
       }
       #get-started {
+        position: relative;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         border-top: 1px solid var(--line);
         padding: 51px 0 60px;
         gap: 5%;
+      }
+      #get-started::before {
+        content: '';
+        position: absolute;
+        inset: 14px max(-24px, -4vw);
+        pointer-events: none;
+        border: 1px solid #f1d78599;
+        border-radius: 16px;
+        background: #f1d78508;
+        box-shadow: 0 0 24px #f1d7850d;
+        opacity: 0;
+        transition: opacity 900ms ease-out;
+      }
+      #get-started.highlighted::before {
+        opacity: 1;
+        transition-duration: 240ms;
       }
       #get-started h2 {
         margin: 0;
@@ -359,6 +376,8 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
+        #get-started::before,
+        #get-started.highlighted::before,
         .action a {
           transition: none;
         }
