@@ -385,7 +385,7 @@
       [hidden] {
         display: none;
       }
-      .switch:not([hidden]) {
+      .switch {
         position: relative;
         display: flex;
         justify-content: center;
@@ -395,6 +395,15 @@
         background: #232220;
         border: 1px solid #393733;
         width: fit-content;
+      }
+      /* Reserve the controls' full size while demo.js loads. */
+      .switch[hidden] {
+        visibility: hidden;
+      }
+      @media (scripting: none) {
+        .switch[hidden] {
+          display: none;
+        }
       }
       button {
         font:
