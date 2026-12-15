@@ -35,8 +35,7 @@
       header,
       nav,
       a,
-      footer,
-      .action {
+      footer {
         display: flex;
         align-items: center;
       }
@@ -113,10 +112,8 @@
         letter-spacing: -0.35px;
       }
       .action {
-        gap: 23px;
+        width: fit-content;
         margin-top: 36px;
-      }
-      .action a {
         background: var(--gold);
         color: #241e10;
         gap: 13px;
@@ -125,13 +122,9 @@
         font-weight: bold;
         transition: 0.2s;
       }
-      .action a:hover {
+      .action:hover {
         background: #ffe8a6;
         transform: translateY(-2px);
-      }
-      .action small {
-        color: #a7a298;
-        font-size: 14px;
       }
       .art {
         display: block;
@@ -267,10 +260,6 @@
         nav a:last-child {
           padding: 9px;
         }
-        .action {
-          flex-wrap: wrap;
-          gap: 14px;
-        }
         #workflow {
           grid-template-columns: 1fr;
           gap: 40px;
@@ -340,9 +329,6 @@
           padding-bottom: 65px;
           padding-right: 24px;
         }
-        .action {
-          flex-wrap: wrap;
-        }
       }
       @media (max-width: 1010px) {
         .preview {
@@ -378,10 +364,10 @@
       @media (prefers-reduced-motion: reduce) {
         #get-started::before,
         #get-started.highlighted::before,
-        .action a {
+        .action {
           transition: none;
         }
-        .action a:hover {
+        .action:hover {
           transform: none;
         }
       }
@@ -409,12 +395,10 @@
             A screen recorder for KDE Plasma on Wayland. Trim silent clips and
             copy them to the clipboard or save them as MP4 files.
           </p>
-          <div class="action">
-            <a href="#get-started"
-              ><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7" /></svg
-              >Get Klap</a
-            ><small>Early development</small>
-          </div>
+          <a class="action" href="#get-started"
+            ><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7" /></svg
+            >Get Klap</a
+          >
         </section>
         <div class="preview">
           <div class="views">
