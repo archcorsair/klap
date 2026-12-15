@@ -1,0 +1,18 @@
+# Build output (scripts build in ~/.cache/klap/build)
+/build/
+__pycache__/
+*.pyc
+
+# Local agent and tool configuration
+AGENTS.local.md
+mise.local.toml
+.agents/
+.claude/
+
+# Local development metadata
+.jj/
+skills-lock.json
+CMakeUserPresets.json
+
+# Arch release artifacts
+/dist/

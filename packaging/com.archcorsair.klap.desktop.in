@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Klap
+Comment=Record, trim and share a short screen video
+Exec="@CMAKE_INSTALL_FULL_BINDIR@/klap"
+Icon=com.archcorsair.klap
+Terminal=false
+Categories=AudioVideo;Recorder;Qt;
+StartupNotify=true
+X-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1,org_kde_plasma_window_management,org_kde_plasma_virtual_desktop_management

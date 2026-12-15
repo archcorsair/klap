@@ -1,0 +1,70 @@
+name: Arch Linux release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    timeout-minutes: 30
+    steps:
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --needed --noconfirm base-devel git cmake ninja python \
+            qt6-base qt6-declarative qt6-multimedia-ffmpeg kpipewire kwayland \
+            layer-shell-qt wayland ffmpeg ttf-dejavu desktop-file-utils
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare source archive and PKGBUILD
+        run: ./packaging/arch/prepare.sh
+      - name: Build and test as an unprivileged user
+        working-directory: dist
+        run: |
+          useradd --create-home builder
+          chown -R builder:builder .
+          runuser -u builder -- makepkg --check --noconfirm
+          pacman -Qip klap-*-x86_64.pkg.tar.zst
+          sha256sum klap-*-x86_64.pkg.tar.zst klap-*.tar.gz PKGBUILD > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-release
+          if-no-files-found: error
+          path: |
+            dist/klap-*-x86_64.pkg.tar.zst
+            dist/klap-*.tar.gz
+            dist/PKGBUILD
+            dist/SHA256SUMS
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arch-release
+      - name: Publish verified assets for the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: |
+            Requires KDE Plasma Wayland on x86-64 Arch Linux or CachyOS.
+            Download the package and SHA256SUMS into an empty directory, then run
+
+            ```sh
+            sha256sum --check --ignore-missing SHA256SUMS &&
+              sudo pacman -U ./klap-*-x86_64.pkg.tar.zst
+            ```
+        run: |
+          sha256sum --check SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "Klap $GITHUB_REF_NAME" --generate-notes \
+            --notes "$NOTES" \
+            klap-*-x86_64.pkg.tar.zst klap-*.tar.gz PKGBUILD SHA256SUMS

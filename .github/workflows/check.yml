@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    timeout-minutes: 25
+    env:
+      QT_QPA_PLATFORM: offscreen
+      KLAP_BUILD_DIR: /tmp/klap-build
+    steps:
+      - name: Install build and test dependencies
+        run: |
+          pacman -Syu --needed --noconfirm base-devel git cmake ninja python \
+            qt6-base qt6-declarative qt6-multimedia-ffmpeg kpipewire kwayland \
+            layer-shell-qt wayland ffmpeg ttf-dejavu desktop-file-utils
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build, lint and test
+        run: ./scripts/check.sh
+      - name: Validate staged installation
+        run: |
+          DESTDIR=/tmp/stage cmake --install "$KLAP_BUILD_DIR"
+          desktop-file-validate "/tmp/stage$HOME/.local/share/applications/com.archcorsair.klap.desktop"

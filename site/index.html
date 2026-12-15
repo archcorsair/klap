@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Record a window, screen, or region on KDE Plasma Wayland. Trim your clip and copy or save it as an MP4 with Klap."
+    />
+    <title>Klap | Screen recording for KDE Plasma</title>
+    <link rel="icon" href="icon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        width: min(1180px, 88%);
+        background: #171614;
+        color: #fcf8ee;
+        font:
+          16px 'Liberation Sans',
+          sans-serif;
+        --gold: #f1d785;
+        --muted: #bab6ac;
+        --line: #393733;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        color: var(--gold);
+      }
+      header,
+      nav,
+      a,
+      footer,
+      .action {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        height: 100px;
+      }
+      header {
+        justify-content: flex-end;
+        height: 82px;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 0.15em;
+      }
+      h1 img {
+        width: 1em;
+      }
+      nav {
+        gap: 36px;
+        font-size: 15px;
+        color: #ddd9d1;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        fill: none;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      nav a {
+        gap: 9px;
+      }
+      nav a:last-child {
+        border: 1px solid #514e46;
+        border-radius: 10px;
+        padding: 11px 17px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 40% 60%;
+        align-items: center;
+        padding: 35px 0 50px;
+      }
+      .step {
+        font:
+          12px 'Liberation Mono',
+          monospace;
+        letter-spacing: 1.35px;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      h1 {
+        font-size: clamp(56px, 6.95vw, 94px);
+        line-height: 0.98;
+        letter-spacing: -0.075em;
+        margin: 0 0 26px -5px;
+      }
+      p {
+        color: var(--muted);
+        line-height: 1.56;
+        margin: 0;
+      }
+      .intro {
+        font-size: 20px;
+        max-width: 380px;
+        letter-spacing: -0.35px;
+      }
+      .action {
+        gap: 23px;
+        margin-top: 36px;
+      }
+      .action a {
+        background: var(--gold);
+        color: #241e10;
+        gap: 13px;
+        padding: 17px 22px;
+        border-radius: 10px;
+        font-weight: bold;
+        transition: 0.2s;
+      }
+      .action a:hover {
+        background: #ffe8a6;
+        transform: translateY(-2px);
+      }
+      .action small {
+        color: #a7a298;
+        font-size: 14px;
+      }
+      .art {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-width: 0;
+        filter: drop-shadow(0 20px 26px #0005);
+      }
+      #workflow {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid var(--line);
+        padding: 51px 0 69px;
+        gap: 5%;
+      }
+      .step svg {
+        width: 27px;
+        height: 27px;
+      }
+      h2 {
+        margin: 21px 0 11px;
+        letter-spacing: -0.9px;
+        font-size: 25px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      @media (max-width: 1010px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 50px;
+          padding: 40px 0 60px;
+        }
+        .art {
+          max-width: 700px;
+        }
+        .intro {
+          max-width: 500px;
+        }
+        h1 {
+          font-size: clamp(56px, 12vw, 92px);
+        }
+      }
+      @media (max-width: 650px) {
+        nav a:first-child {
+          display: none;
+        }
+        nav {
+          gap: 15px;
+        }
+        nav a:last-child {
+          padding: 9px;
+        }
+        .action {
+          flex-wrap: wrap;
+          gap: 14px;
+        }
+        #workflow {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+        .intro {
+          font-size: 18px;
+        }
+      }
+      .preview {
+        min-width: 0;
+        position: relative;
+      }
+      .views {
+        aspect-ratio: 3/2;
+        filter: drop-shadow(0 20px 26px #0005);
+      }
+      .scene {
+        position: relative;
+        background: url(sun.png) center/cover;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .scene img {
+        width: 100%;
+        display: block;
+      }
+      .scene .stop {
+        position: absolute;
+        width: 10.4167%;
+        right: 12.5%;
+        top: 19.375%;
+      }
+      [hidden] {
+        display: none;
+      }
+      .switch {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        margin: 21px auto 0;
+        padding: 4px;
+        border-radius: 12px;
+        background: #232220;
+        border: 1px solid #393733;
+        width: fit-content;
+      }
+      button {
+        font:
+          600 14px 'Liberation Sans',
+          sans-serif;
+        color: var(--muted);
+        padding: 9px 21px;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+      button:hover {
+        color: white;
+      }
+      button[aria-pressed='true'] {
+        background: #403b2d;
+        color: var(--gold);
+      }
+      @media (min-width: 1011px) {
+        .hero > section {
+          padding-bottom: 65px;
+          padding-right: 24px;
+        }
+        .action {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 1010px) {
+        .preview {
+          max-width: 700px;
+          width: 100%;
+        }
+      }
+
+      video {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 14px;
+      }
+      #playback {
+        padding: 0 12px;
+        color: var(--gold);
+        border-right: 1px solid var(--line);
+        border-radius: 0;
+        margin: 5px 4px 5px 0;
+      }
+      #playback svg {
+        width: 17px;
+        height: 17px;
+        fill: currentColor;
+        stroke: none;
+      }
+      @media (max-width: 420px) {
+        button {
+          padding: 9px 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .action a {
+          transition: none;
+        }
+        .action a:hover {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="#workflow">How it works</a
+        ><a href="https://github.com/archcorsair/klap#readme">Docs</a
+        ><a href="https://github.com/archcorsair/klap"
+          ><svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M9 21v-4c-4-.6-6-2.4-6-6 0-1.8.6-3 1.6-4.1C4 5.1 4.5 3.4 4.7 3c1.6 0 3.5 1.1 4.1 1.6 2.3-.6 4.1-.6 6.4 0C16 4 17.7 3 19.3 3c.2.4.7 2.1.1 3.9C20.4 8 21 9.2 21 11c0 3.6-2 5.4-6 6v4M9 19c-5 2-4-3-7-3"
+            /></svg
+          >GitHub</a
+        >
+      </nav>
+    </header>
+    <main>
+      <div class="hero">
+        <section>
+          <h1><img src="icon.svg" alt="" />Klap</h1>
+          <p class="intro">
+            A screen recorder for KDE Plasma on Wayland. Trim silent clips and
+            copy them to the clipboard or save them as MP4 files.
+          </p>
+          <div class="action">
+            <a
+              href="https://github.com/archcorsair/klap#install-on-arch-linux-or-cachyos"
+              ><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h8" /></svg>Get
+              Klap</a
+            ><small>Early development</small>
+          </div>
+        </section>
+        <div class="preview">
+          <div class="views">
+            <video
+              hidden
+              loop
+              muted
+              playsinline
+              preload="none"
+              width="960"
+              height="640"
+              aria-label="Klap demo showing region selection, recording, trimming and copying an MP4 to the clipboard"
+            ></video>
+            <div id="select" class="scene">
+              <img
+                src="select.png"
+                alt="Klap region selector with Region, Window, Screen and Record controls"
+              />
+            </div>
+            <div id="record" class="scene" hidden>
+              <img src="ring.png" alt="Klap recording area" /><img
+                class="stop"
+                src="stop.png"
+                alt="Recording timer and Stop button"
+              />
+            </div>
+            <a id="edit" href="editor.png" hidden
+              ><img
+                class="art"
+                loading="lazy"
+                src="editor.png"
+                alt="Klap editor with a sunset clip, trim timeline, and export controls"
+            /></a>
+          </div>
+          <div class="switch" role="group" aria-label="Klap previews">
+            <button hidden id="playback" aria-label="Pause demo">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4h5v16H5zM14 4h5v16h-5z" />
+              </svg>
+            </button>
+            <button
+              class="chapter"
+              data-time="1.1"
+              data-shot="select"
+              aria-pressed="true"
+            >
+              Select
+            </button>
+            <button
+              class="chapter"
+              data-time="4"
+              data-shot="record"
+              aria-pressed="false"
+            >
+              Record
+            </button>
+            <button
+              class="chapter"
+              data-time="8.5"
+              data-shot="edit"
+              aria-pressed="false"
+            >
+              Edit
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="workflow">
+        <section>
+          <div class="step">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5" />
+              <circle cx="12" cy="12" r="3.5" />
+            </svg>
+          </div>
+          <h2>Choose what to record</h2>
+          <p>
+            Pick a window, a whole screen, or drag out a region. Press Enter to
+            start.
+          </p>
+        </section>
+        <section>
+          <div class="step">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 3v18M19 3v18M2 6h20M2 18h20M9 10v4m6-4v4" />
+            </svg>
+          </div>
+          <h2>Trim the clip</h2>
+          <p>
+            Drag the timeline handles to cut the start and end. Adjust quality,
+            resolution, or file size.
+          </p>
+        </section>
+        <section>
+          <div class="step">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 14v6h18v-6M12 15V3m-5 5 5-5 5 5" />
+            </svg>
+          </div>
+          <h2>Copy or save</h2>
+          <p>
+            Press Ctrl+C to copy the clip to your clipboard or Ctrl+S to save an
+            H.264 MP4.
+          </p>
+        </section>
+      </div>
+    </main>
+    <footer>
+      © 2026 Klap contributors<a
+        href="https://github.com/archcorsair/klap/blob/main/LICENSE"
+        >GPL-3.0-or-later</a
+      >
+    </footer>
+    <script src="demo.js"></script>
+  </body>
+</html>

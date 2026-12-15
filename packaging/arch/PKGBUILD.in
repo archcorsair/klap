@@ -1,0 +1,37 @@
+pkgname=klap
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Record, trim and share short screen clips on KDE Plasma Wayland'
+arch=('x86_64')
+url='https://github.com/archcorsair/klap'
+license=('GPL-3.0-or-later' 'LGPL-2.1-or-later')
+depends=('ffmpeg' 'glibc' 'libgcc' 'libstdc++' 'libglvnd' 'wayland'
+         'qt6-base>=6.11' 'qt6-declarative>=6.11' 'qt6-multimedia>=6.11'
+         'qt6-multimedia-ffmpeg' 'kpipewire>=6.7' 'kwayland>=6.7' 'layer-shell-qt>=6.7')
+makedepends=('cmake' 'ninja' 'python' 'desktop-file-utils')
+checkdepends=('ttf-dejavu')
+options=('!debug')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('@SHA256@')
+
+build() {
+    cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_SKIP_INSTALL_RPATH=ON -DBUILD_TESTING=ON
+    cmake --build build --parallel 4
+}
+
+check() {
+    cmake --build build --target all_qmllint
+    QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    local desktop="$pkgdir/usr/share/applications/com.archcorsair.klap.desktop"
+    desktop-file-validate "$desktop"
+    grep -Fxq 'Exec="/usr/bin/klap"' "$desktop"
+    install -Dm644 "$pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$pkgname-$pkgver/LICENSES/LGPL-2.1-or-later.txt" -t "$pkgdir/usr/share/licenses/$pkgname/"
+    install -Dm644 "$pkgname-$pkgver/protocols/zkde-screencast-unstable-v1.xml" -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
