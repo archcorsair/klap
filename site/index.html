@@ -210,8 +210,21 @@
         transition: 0.2s;
       }
       .action:hover {
+        color: #241e10;
         background: #ffe8a6;
-        transform: translateY(-2px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .action:is(:hover, :focus-visible) svg {
+          animation: arrow-dip 480ms ease-in-out;
+        }
+      }
+      @keyframes arrow-dip {
+        40% {
+          transform: translateY(4px);
+        }
+        75% {
+          transform: translateY(-1px);
+        }
       }
       .art {
         display: block;
@@ -421,8 +434,12 @@
         color: white;
       }
       button[aria-pressed='true'] {
-        background: linear-gradient(var(--gold) 0 0) bottom center /
-          calc(100% - 16px) 2px no-repeat #403b2d;
+        background: linear-gradient(
+            to right,
+            var(--gold) var(--progress, 100%),
+            #ffffff26 0
+          )
+          bottom center / calc(100% - 16px) 2px no-repeat #403b2d;
         color: var(--gold);
       }
       @media (min-width: 1011px) {
@@ -467,9 +484,6 @@
         #get-started.highlighted::before,
         .action {
           transition: none;
-        }
-        .action:hover {
-          transform: none;
         }
       }
     </style>

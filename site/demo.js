@@ -7,6 +7,7 @@ const shots = chapters.map((button) =>
 )
 let current = 0
 let useStills = true
+let frame
 
 function select(index) {
   current = index
@@ -18,6 +19,7 @@ function select(index) {
 
 function showStills() {
   useStills = true
+  chapters.forEach((button) => button.style.removeProperty('--progress'))
   video.pause()
   video.hidden = toggle.hidden = true
   if (video.hasAttribute('src')) {
@@ -32,6 +34,7 @@ function showFilm() {
   useStills = false
   video.hidden = toggle.hidden = false
   select(0)
+  updateProgress()
   video.src = video.canPlayType('video/webm; codecs="vp9"')
     ? 'klap.webm'
     : 'klap.mp4'
@@ -60,11 +63,38 @@ chapters.forEach((button, index) => {
     if (!useStills) video.currentTime = Number(button.dataset.time)
   }
 })
-video.addEventListener('timeupdate', () => {
+// The Select shortcut skips the intro, but the first chapter includes it.
+const starts = chapters.map((button, i) =>
+  i === 0 ? 0 : Number(button.dataset.time),
+)
+
+function updateProgress() {
   if (useStills) return
-  const index = video.currentTime >= 8.5 ? 2 : video.currentTime >= 4 ? 1 : 0
+  const time = video.currentTime
+  const index = starts.findLastIndex((start) => start <= time)
   if (index !== current) select(index)
+  const end = starts[index + 1] ?? video.duration
+  const fraction = (time - starts[index]) / (end - starts[index])
+  chapters[index].style.setProperty('--progress', `${fraction * 100}%`)
+}
+
+function followPlayback() {
+  updateProgress()
+  frame = requestAnimationFrame(followPlayback)
+}
+
+function stopTracking() {
+  cancelAnimationFrame(frame)
+  updateProgress()
+}
+
+video.addEventListener('playing', () => {
+  cancelAnimationFrame(frame)
+  if (!video.paused && !useStills) followPlayback()
 })
+video.addEventListener('waiting', stopTracking)
+video.addEventListener('seeked', updateProgress)
+video.addEventListener('pause', stopTracking)
 video.addEventListener('error', showStills)
 video.addEventListener('play', playbackState)
 video.addEventListener('pause', playbackState)
