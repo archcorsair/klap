@@ -140,6 +140,54 @@
         min-width: 0;
         filter: drop-shadow(0 20px 26px #0005);
       }
+      #get-started {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid var(--line);
+        padding: 51px 0 60px;
+        gap: 5%;
+      }
+      #get-started h2 {
+        margin: 0;
+        font-size: 34px;
+        letter-spacing: -1.5px;
+      }
+      #get-started h3 {
+        margin: 0 0 9px;
+        font-size: 20px;
+        letter-spacing: -0.5px;
+      }
+      #get-started a {
+        color: var(--gold);
+        font-weight: bold;
+        gap: 9px;
+        width: fit-content;
+      }
+      #get-started a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #get-started p {
+        margin-bottom: 18px;
+      }
+      #get-started .links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+      }
+      #get-started .secondary {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: normal;
+      }
+      @media (max-width: 800px) {
+        #get-started {
+          grid-template-columns: 1fr;
+          gap: 28px;
+          padding: 36px 0;
+        }
+      }
       #workflow {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -328,10 +376,9 @@
             copy them to the clipboard or save them as MP4 files.
           </p>
           <div class="action">
-            <a
-              href="https://github.com/archcorsair/klap#install-on-arch-linux-or-cachyos"
-              ><svg viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h8" /></svg>Get
-              Klap</a
+            <a href="#get-started"
+              ><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7" /></svg
+              >Get Klap</a
             ><small>Early development</small>
           </div>
         </section>
@@ -440,6 +487,35 @@
           </p>
         </section>
       </div>
+      <section id="get-started" aria-labelledby="start-title">
+        <h2 id="start-title">Get started</h2>
+        <div>
+          <h3>Prebuilt package</h3>
+          <p>For Arch Linux and CachyOS on x86-64. Install with pacman.</p>
+          <div class="links">
+            <a
+              href="https://github.com/archcorsair/klap/releases/download/v0.1.0/klap-0.1.0-1-x86_64.pkg.tar.zst"
+              ><svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+              >Download v0.1.0</a
+            >
+            <a
+              class="secondary"
+              href="https://github.com/archcorsair/klap/releases/tag/v0.1.0"
+              >Release notes &amp; checksums</a
+            >
+          </div>
+        </div>
+        <div>
+          <h3>Build from source</h3>
+          <p>Compile Klap with Qt 6 and CMake on KDE Plasma Wayland.</p>
+          <a href="https://github.com/archcorsair/klap#build-and-run"
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m4 5 7 7-7 7m9-1h8" /></svg
+            >Build instructions</a
+          >
+        </div>
+      </section>
     </main>
     <footer>
       © 2026 Klap contributors<a
