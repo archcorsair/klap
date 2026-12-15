@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to rebuild
+        description: Existing tag to build (v0.1.0 verifies the original artifact instead)
         required: true
         type: string
 
@@ -19,6 +19,7 @@ env:
 
 jobs:
   package:
+    if: inputs.tag != 'v0.1.0'
     runs-on: ubuntu-latest
     container: archlinux:base
     timeout-minutes: 30
@@ -46,7 +47,7 @@ jobs:
           cp /home/builder/build/klap-*-x86_64.pkg.tar.zst .
           pacman -Qip klap-*-x86_64.pkg.tar.zst
           sha256sum klap-*-x86_64.pkg.tar.zst klap-*.tar.gz PKGBUILD > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: arch-release
           if-no-files-found: error
@@ -58,28 +59,86 @@ jobs:
 
   publish:
     needs: package
+    if: >-
+      !cancelled() && (needs.package.result == 'success' ||
+      (inputs.tag == 'v0.1.0' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
+    environment: klap-signing
     permissions:
+      actions: read
       contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.tag != 'v0.1.0'
         with:
           name: arch-release
-      - name: Publish verified assets for the existing tag
+
+      # The first build predates signing. Never rebuild or replace its binary.
+      - name: Match v0.1.0 to the original Actions artifact
+        if: inputs.tag == 'v0.1.0'
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          NOTES: |
-            Requires KDE Plasma Wayland on x86-64 Arch Linux or CachyOS.
-            Download the package and SHA256SUMS into an empty directory, then run
+        run: |
+          gh api "repos/$GH_REPO/actions/artifacts/16833936729/zip" > original.zip
+          echo '9ef9bac38eb6c1e7d962e3b38921985c593dbd5bfbca16eacf8c07cfc6e4a6d7  original.zip' | sha256sum -c
+          unzip -q original.zip
+          gh release download v0.1.0 -p '*.pkg.tar.zst' -D published
+          cmp klap-0.1.0-1-x86_64.pkg.tar.zst published/klap-0.1.0-1-x86_64.pkg.tar.zst
 
-            ```sh
-            sha256sum --check --ignore-missing SHA256SUMS &&
-              sudo pacman -U ./klap-*-x86_64.pkg.tar.zst
-            ```
+      - name: Verify checksums and sign the Arch package
+        env:
+          SIGNING_KEY: ${{ secrets.KLAP_SIGNING_SUBKEY }}
         run: |
           sha256sum --check SHA256SUMS
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill all; find "$GNUPGHOME" -depth -delete' EXIT
+          printf '%s' "$SIGNING_KEY" | base64 --decode | gpg --batch --import
+          unset SIGNING_KEY
+          packages=(klap-*-x86_64.pkg.tar.zst)
+          test "${#packages[@]}" = 1
+          package=${packages[0]}
+          gpg --batch --local-user 'A3293EFD40124560048EA3CCA1150FB0EFA286CE!' --detach-sign "$package"
+          gpg --batch --verify "$package.sig" "$package"
+          gpg --armor --export 4C7ECBF27CAD4ACAB8168AC42CAB1815F7468D40 > klap.asc
+
+      - name: Attest build provenance
+        if: inputs.tag != 'v0.1.0'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: 'klap-*-x86_64.pkg.tar.zst'
+
+      - name: Attest the match with the original v0.1.0 build
+        if: inputs.tag == 'v0.1.0'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: klap-0.1.0-1-x86_64.pkg.tar.zst
+          predicate-type: https://archcorsair.github.io/klap/attestations/artifact-match/v1
+          predicate: |
+            {
+              "release": "https://github.com/archcorsair/klap/releases/tag/v0.1.0",
+              "originalBuild": "https://github.com/archcorsair/klap/actions/runs/49441977969",
+              "artifactId": 16833936729,
+              "artifactSha256": "9ef9bac38eb6c1e7d962e3b38921985c593dbd5bfbca16eacf8c07cfc6e4a6d7",
+              "result": "Published package matches the original build artifact byte for byte."
+            }
+
+      - name: Attach signature to existing release
+        if: inputs.tag == 'v0.1.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.1.0 klap-*.pkg.tar.zst.sig klap.asc
+
+      - name: Publish signed assets for the existing tag
+        if: inputs.tag != 'v0.1.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           gh release create "$RELEASE_TAG" --verify-tag \
             --title "Klap $RELEASE_TAG" --generate-notes \
-            --notes "$NOTES" \
-            klap-*-x86_64.pkg.tar.zst klap-*.tar.gz PKGBUILD SHA256SUMS
+            --notes 'For Arch Linux and CachyOS on x86-64 with KDE Plasma Wayland. See the [verification and installation guide](https://github.com/archcorsair/klap#verify-a-package) before installing.' \
+            klap-*-x86_64.pkg.tar.zst klap-*.pkg.tar.zst.sig klap.asc klap-*.tar.gz PKGBUILD SHA256SUMS
