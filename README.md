@@ -1,6 +1,6 @@
 # Klap
 
-Klap records short, silent screen clips on **KDE Plasma Wayland**. Pick a window,
+[Klap](https://archcorsair.github.io/klap/) records short, silent screen clips on **KDE Plasma Wayland**. Pick a window,
 a screen, or a region, then trim the clip and copy it to the clipboard or save
 an H.264 MP4. The workflow is inspired by [Kap](https://github.com/wulkano/Kap).
 

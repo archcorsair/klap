@@ -5,20 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Record a window, screen, or region on KDE Plasma Wayland. Trim your clip and copy or save it as an MP4 with Klap."
+      content="Klap is a free, open-source screen recorder for Linux on KDE Plasma Wayland. Capture a window, screen, or region, trim the clip, and share it as an MP4."
     />
-    <title>Klap | Screen recording for KDE Plasma</title>
+    <title>Klap | Linux screen recorder for KDE Plasma Wayland</title>
+    <meta name="robots" content="max-image-preview:large" />
     <link rel="canonical" href="https://archcorsair.github.io/klap/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Klap" />
     <meta property="og:url" content="https://archcorsair.github.io/klap/" />
     <meta
       property="og:title"
-      content="Klap | Screen recording for KDE Plasma"
+      content="Klap | Linux screen recorder for KDE Plasma Wayland"
     />
     <meta
       property="og:description"
-      content="Record a window, screen, or region on KDE Plasma Wayland. Trim your clip and copy it to the clipboard or save it as an MP4."
+      content="Klap is a free, open-source screen recorder for Linux on KDE Plasma Wayland. Capture a window, screen, or region, trim the clip, and share it as an MP4."
     />
     <meta
       property="og:image"
@@ -34,11 +35,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Klap | Screen recording for KDE Plasma"
+      content="Klap | Linux screen recorder for KDE Plasma Wayland"
     />
     <meta
       name="twitter:description"
-      content="Record a window, screen, or region on KDE Plasma Wayland. Trim your clip and copy it to the clipboard or save it as an MP4."
+      content="Klap is a free, open-source screen recorder for Linux on KDE Plasma Wayland. Capture a window, screen, or region, trim the clip, and share it as an MP4."
     />
     <meta
       name="twitter:image"
@@ -49,6 +50,30 @@
       content="Klap’s editor showing a sunset clip, trim timeline, and export controls."
     />
     <link rel="icon" href="icon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "url": "https://archcorsair.github.io/klap/",
+        "name": "Klap | Linux screen recorder for KDE Plasma Wayland",
+        "inLanguage": "en",
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://archcorsair.github.io/klap/preview.png",
+          "width": 1200,
+          "height": 630
+        },
+        "video": {
+          "@type": "VideoObject",
+          "name": "How to record and trim a screen clip with Klap",
+          "description": "Select a region, record a short clip, trim the start and end, and copy the MP4 to the clipboard.",
+          "thumbnailUrl": "https://archcorsair.github.io/klap/preview.png",
+          "contentUrl": "https://archcorsair.github.io/klap/klap.mp4",
+          "uploadDate": "2026-12-15T01:47:11Z",
+          "duration": "PT20S"
+        }
+      }
+    </script>
     <style>
       * {
         box-sizing: border-box;
@@ -68,6 +93,26 @@
       a {
         color: inherit;
         text-decoration: none;
+      }
+      :focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 4px;
+      }
+      .skip {
+        position: absolute;
+        top: 12px;
+        left: 6%;
+        z-index: 1;
+        background: var(--gold);
+        color: #241e10;
+        padding: 12px 18px;
+        border-radius: 8px;
+      }
+      .skip:not(:focus) {
+        transform: translateY(-150%);
+      }
+      .skip:hover {
+        color: #241e10;
       }
       a:hover {
         color: var(--gold);
@@ -95,6 +140,7 @@
       }
       h1 img {
         width: 1em;
+        height: 1em;
       }
       nav {
         gap: 36px;
@@ -111,6 +157,7 @@
         stroke-linecap: round;
       }
       nav a {
+        min-height: 40px;
         gap: 9px;
       }
       nav a:last-child {
@@ -207,6 +254,10 @@
         font-size: 20px;
         letter-spacing: -0.5px;
       }
+      #get-started a,
+      #get-started summary {
+        min-height: 28px;
+      }
       #get-started a {
         color: var(--gold);
         font-weight: bold;
@@ -291,11 +342,9 @@
         }
       }
       @media (max-width: 650px) {
-        nav a:first-child {
-          display: none;
-        }
         nav {
-          gap: 15px;
+          gap: 12px;
+          flex-wrap: wrap;
         }
         nav a:last-child {
           padding: 9px;
@@ -318,12 +367,13 @@
       }
       .scene {
         position: relative;
-        background: url(sun.png) center/cover;
+        background: url(sun.webp) center/cover;
         border-radius: 14px;
         overflow: hidden;
       }
       .scene img {
         width: 100%;
+        height: auto;
         display: block;
       }
       .scene .stop {
@@ -335,7 +385,7 @@
       [hidden] {
         display: none;
       }
-      .switch {
+      .switch:not([hidden]) {
         position: relative;
         display: flex;
         justify-content: center;
@@ -352,6 +402,7 @@
           sans-serif;
         color: var(--muted);
         padding: 9px 21px;
+        min-height: 40px;
         background: none;
         border: 0;
         cursor: pointer;
@@ -361,6 +412,7 @@
         color: white;
       }
       button[aria-pressed='true'] {
+        box-shadow: inset 0 -2px var(--gold);
         background: #403b2d;
         color: var(--gold);
       }
@@ -388,7 +440,7 @@
         color: var(--gold);
         border-right: 1px solid var(--line);
         border-radius: 0;
-        margin: 5px 4px 5px 0;
+        margin-right: 4px;
       }
       #playback svg {
         width: 17px;
@@ -414,12 +466,13 @@
     </style>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to main content</a>
     <header>
-      <nav>
+      <nav aria-label="Main">
         <a href="#workflow">How it works</a
         ><a href="https://github.com/archcorsair/klap#readme">Docs</a
         ><a href="https://github.com/archcorsair/klap"
-          ><svg viewBox="0 0 24 24" fill="none">
+          ><svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
             <path
               d="M9 21v-4c-4-.6-6-2.4-6-6 0-1.8.6-3 1.6-4.1C4 5.1 4.5 3.4 4.7 3c1.6 0 3.5 1.1 4.1 1.6 2.3-.6 4.1-.6 6.4 0C16 4 17.7 3 19.3 3c.2.4.7 2.1.1 3.9C20.4 8 21 9.2 21 11c0 3.6-2 5.4-6 6v4M9 19c-5 2-4-3-7-3"
             /></svg
@@ -427,16 +480,17 @@
         >
       </nav>
     </header>
-    <main>
+    <main id="main" tabindex="-1">
       <div class="hero">
         <section>
-          <h1><img src="icon.svg" alt="" />Klap</h1>
+          <h1><img src="icon.svg" width="128" height="128" alt="" />Klap</h1>
           <p class="intro">
-            A screen recorder for KDE Plasma on Wayland. Trim silent clips and
-            copy them to the clipboard or save them as MP4 files.
+            A free, open-source screen recorder for KDE Plasma on Linux. Record
+            on Wayland, trim a silent clip, then copy or save it as an MP4.
           </p>
           <a class="action" href="#get-started"
-            ><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7" /></svg
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 4v16m-7-7 7 7 7-7" /></svg
             >Get Klap</a
           >
         </section>
@@ -450,18 +504,28 @@
               preload="none"
               width="960"
               height="640"
-              aria-label="Klap demo showing region selection, recording, trimming and copying an MP4 to the clipboard"
+              aria-label="Klap screen recording demo, silent, 20 seconds"
+              aria-describedby="workflow"
             ></video>
             <div id="select" class="scene">
               <img
                 src="select.png"
+                width="960"
+                height="640"
                 alt="Klap region selector with Region, Window, Screen and Record controls"
               />
             </div>
             <div id="record" class="scene" hidden>
-              <img src="ring.png" alt="Klap recording area" /><img
+              <img
+                src="ring.png"
+                width="960"
+                height="640"
+                alt="Klap recording area"
+              /><img
                 class="stop"
                 src="stop.png"
+                width="100"
+                height="34"
                 alt="Recording timer and Stop button"
               />
             </div>
@@ -470,12 +534,19 @@
                 class="art"
                 loading="lazy"
                 src="editor.png"
+                width="960"
+                height="640"
                 alt="Klap editor with a sunset clip, trim timeline, and export controls"
             /></a>
           </div>
-          <div class="switch" role="group" aria-label="Klap previews">
+          <div
+            class="switch"
+            hidden
+            role="group"
+            aria-label="Klap demo controls"
+          >
             <button hidden id="playback" aria-label="Pause demo">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M5 4h5v16H5zM14 4h5v16h-5z" />
               </svg>
             </button>
@@ -506,43 +577,46 @@
           </div>
         </div>
       </div>
-      <div id="workflow">
+      <section id="workflow" tabindex="-1" aria-label="How Klap works">
         <section>
           <div class="step">
-            <svg viewBox="0 0 24 24">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5" />
               <circle cx="12" cy="12" r="3.5" />
             </svg>
           </div>
           <h2>Choose what to record</h2>
-          <p>Pick a window, a whole screen, or drag out a region.</p>
+          <p>
+            Select a window, a screen, or a region. Stop recording from the
+            timer or tray menu.
+          </p>
         </section>
         <section>
           <div class="step">
-            <svg viewBox="0 0 24 24">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M5 3v18M19 3v18M2 6h20M2 18h20M9 10v4m6-4v4" />
             </svg>
           </div>
           <h2>Trim the clip</h2>
           <p>
-            Drag the timeline handles to cut the start and end. Adjust quality,
-            resolution, or file size.
+            Drag the timeline handles to trim either end. Scrub through the clip
+            to preview your selection.
           </p>
         </section>
         <section>
           <div class="step">
-            <svg viewBox="0 0 24 24">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M3 14v6h18v-6M12 15V3m-5 5 5-5 5 5" />
             </svg>
           </div>
           <h2>Copy or save</h2>
           <p>
-            Press Ctrl+C to copy the clip to your clipboard or Ctrl+S to save an
-            H.264 MP4.
+            Press Ctrl+C to copy the MP4 or Ctrl+S to save it. A checkmark
+            confirms the export.
           </p>
         </section>
-      </div>
-      <section id="get-started" aria-labelledby="start-title">
+      </section>
+      <section id="get-started" tabindex="-1" aria-labelledby="start-title">
         <h2 id="start-title">Get started</h2>
         <div>
           <h3>Prebuilt package</h3>

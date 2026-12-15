@@ -69,6 +69,7 @@ video.addEventListener('error', showStills)
 video.addEventListener('play', playbackState)
 video.addEventListener('pause', playbackState)
 motion.addEventListener('change', showFilm)
+document.querySelector('.switch').hidden = false
 showFilm()
 
 const gettingStarted = document.querySelector('#get-started')
