@@ -424,11 +424,18 @@
         display: flex;
         justify-content: center;
         margin: 21px auto 0;
-        overflow: hidden;
-        border-radius: 12px;
+        gap: 10px;
+        width: fit-content;
+      }
+      .chapters,
+      #playback {
+        border-radius: 10px;
         background: #232220;
         border: 1px solid #393733;
-        width: fit-content;
+      }
+      .chapters {
+        display: flex;
+        overflow: hidden;
       }
       /* Reserve the controls' full size while demo.js loads. */
       .switch[hidden] {
@@ -493,9 +500,12 @@
       #playback:not([hidden]) {
         display: grid;
         place-items: center;
-        padding: 0 14px;
+        width: 50px;
+        padding: 0;
         color: var(--gold);
-        border-right: 1px solid var(--line);
+      }
+      #playback:hover {
+        background: #38342a;
       }
       #playback svg {
         width: 17px;
@@ -604,30 +614,32 @@
                 <path d="M5 4h5v16H5zM14 4h5v16h-5z" />
               </svg>
             </button>
-            <button
-              class="chapter"
-              data-time="1.1"
-              data-shot="select"
-              aria-pressed="true"
-            >
-              Select
-            </button>
-            <button
-              class="chapter"
-              data-time="4"
-              data-shot="record"
-              aria-pressed="false"
-            >
-              Record
-            </button>
-            <button
-              class="chapter"
-              data-time="8.5"
-              data-shot="edit"
-              aria-pressed="false"
-            >
-              Edit
-            </button>
+            <div class="chapters">
+              <button
+                class="chapter"
+                data-time="1.1"
+                data-shot="select"
+                aria-pressed="true"
+              >
+                Select
+              </button>
+              <button
+                class="chapter"
+                data-time="4"
+                data-shot="record"
+                aria-pressed="false"
+              >
+                Record
+              </button>
+              <button
+                class="chapter"
+                data-time="8.5"
+                data-shot="edit"
+                aria-pressed="false"
+              >
+                Edit
+              </button>
+            </div>
           </div>
         </div>
       </div>
