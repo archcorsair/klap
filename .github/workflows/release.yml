@@ -4,8 +4,18 @@ on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to rebuild
+        required: true
+        type: string
+
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   package:
@@ -20,15 +30,20 @@ jobs:
             layer-shell-qt wayland ffmpeg ttf-dejavu desktop-file-utils
       - uses: actions/checkout@v6
         with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
       - name: Prepare source archive and PKGBUILD
-        run: ./packaging/arch/prepare.sh
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          GITHUB_REF_NAME="$RELEASE_TAG" ./packaging/arch/prepare.sh
       - name: Build and test as an unprivileged user
         working-directory: dist
         run: |
           useradd --create-home builder
-          chown -R builder:builder .
-          runuser -u builder -- makepkg --check --noconfirm
+          install -o builder -g builder -d /home/builder/build
+          cp PKGBUILD klap-*.tar.gz /home/builder/build/
+          (cd /home/builder/build && runuser -u builder -- makepkg --check --noconfirm)
+          cp /home/builder/build/klap-*-x86_64.pkg.tar.zst .
           pacman -Qip klap-*-x86_64.pkg.tar.zst
           sha256sum klap-*-x86_64.pkg.tar.zst klap-*.tar.gz PKGBUILD > SHA256SUMS
       - uses: actions/upload-artifact@v4
@@ -64,7 +79,7 @@ jobs:
             ```
         run: |
           sha256sum --check SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "Klap $GITHUB_REF_NAME" --generate-notes \
+          gh release create "$RELEASE_TAG" --verify-tag \
+            --title "Klap $RELEASE_TAG" --generate-notes \
             --notes "$NOTES" \
             klap-*-x86_64.pkg.tar.zst klap-*.tar.gz PKGBUILD SHA256SUMS
