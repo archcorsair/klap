@@ -214,9 +214,30 @@
         background: #ffe8a6;
       }
       @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+        #get-started {
+          scroll-margin-top: 20vh;
+        }
         .action:is(:hover, :focus-visible) svg {
           animation: arrow-dip 480ms ease-in-out;
         }
+      }
+      .flying-arrow {
+        top: 0;
+        left: 0;
+        position: fixed;
+        z-index: 2;
+        pointer-events: none;
+        width: 32px;
+        height: 32px;
+        padding: 6px;
+        color: #241e10;
+        background: var(--gold);
+        border-radius: 50%;
+        box-shadow: 0 3px 12px #0003;
+        offset-rotate: 0deg;
       }
       @keyframes arrow-dip {
         40% {
@@ -435,11 +456,10 @@
       }
       button[aria-pressed='true'] {
         background: linear-gradient(
-            to right,
-            var(--gold) var(--progress, 100%),
-            #ffffff26 0
-          )
-          bottom center / calc(100% - 16px) 2px no-repeat #403b2d;
+          to right,
+          #64532e var(--progress, 100%),
+          #38342a 0
+        );
         color: var(--gold);
       }
       @media (min-width: 1011px) {

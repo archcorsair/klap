@@ -103,15 +103,89 @@ document.querySelector('.switch').hidden = false
 showFilm()
 
 const gettingStarted = document.querySelector('#get-started')
+const download = document.querySelector('.action')
+const arrow = download.querySelector('svg')
 let highlightTimer
-document
-  .querySelector('a[href="#get-started"]')
-  .addEventListener('click', (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-    clearTimeout(highlightTimer)
-    gettingStarted.classList.add('highlighted')
-    highlightTimer = setTimeout(
-      () => gettingStarted.classList.remove('highlighted'),
-      1400,
-    )
-  })
+let flight
+
+function highlight() {
+  gettingStarted.classList.add('highlighted')
+  highlightTimer = setTimeout(
+    () => gettingStarted.classList.remove('highlighted'),
+    1400,
+  )
+}
+
+function flyArrow() {
+  const from = arrow.getBoundingClientRect()
+  const to = gettingStarted.getBoundingClientRect()
+  const x = from.left + from.width / 2
+  const y = from.top + from.height / 2
+  // Keep the flight in viewport coordinates while the anchor scrolls.
+  const margin = parseFloat(getComputedStyle(gettingStarted).scrollMarginTop)
+  const maxScroll = Math.max(
+    0,
+    document.documentElement.scrollHeight - innerHeight,
+  )
+  const landingScroll = Math.min(maxScroll, to.top + scrollY - margin)
+  const end = to.top + scrollY - landingScroll + 15
+  const gutter = Math.max(22, to.left - 30)
+  const icon = arrow.cloneNode(true)
+  icon.classList.add('flying-arrow')
+  const path =
+    end > y + 120
+      ? `C ${x} ${y + 76} ${gutter} ${y + 45} ${gutter} ${(y + end) / 2}
+       S ${x + 18} ${end - 85} ${x} ${end}`
+      : `C ${x} ${y + 84} ${gutter} ${y + 64} ${gutter} ${y}
+       C ${gutter} ${end - 72} ${x} ${end - 72} ${x} ${end}`
+  icon.style.offsetPath = `path("M ${x} ${y} ${path.replace(/\s+/g, ' ')}")`
+  document.body.append(icon)
+  arrow.style.visibility = 'hidden'
+
+  flight = icon.animate(
+    [
+      { offsetDistance: '0%', transform: 'scale(1)' },
+      {
+        offsetDistance: '0%',
+        transform: 'translateY(-5px) scale(1.08)',
+        offset: 0.1,
+        easing: 'ease-in',
+      },
+      { offsetDistance: '24%', transform: 'rotate(22deg)', offset: 0.32 },
+      {
+        offsetDistance: '70%',
+        transform: 'rotate(-18deg)',
+        offset: 0.54,
+        easing: 'ease-out',
+      },
+      { offsetDistance: '100%', transform: 'scale(1.15, .85)', offset: 0.72 },
+      { offsetDistance: '100%', transform: 'translateY(-9px)', offset: 0.8 },
+      {
+        offsetDistance: '100%',
+        transform: 'scale(1)',
+        offset: 0.89,
+        opacity: 1,
+      },
+      { offsetDistance: '100%', transform: 'scale(.5)', opacity: 0 },
+    ],
+    { duration: 980, fill: 'forwards' },
+  )
+  function cleanup() {
+    icon.remove()
+    arrow.style.visibility = ''
+    flight = null
+  }
+  flight.onfinish = cleanup
+  flight.oncancel = cleanup
+}
+
+download.addEventListener('click', (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  clearTimeout(highlightTimer)
+  if (motion.matches || !CSS.supports('offset-path', 'path("M0 0 L1 1")')) {
+    highlight()
+    return
+  }
+  if (!flight) flyArrow()
+  highlightTimer = setTimeout(highlight, 590)
+})
