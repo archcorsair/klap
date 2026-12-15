@@ -10,13 +10,48 @@ recordings can fall below 30 FPS. Audio recording is currently unavailable.
 
 ## Install on Arch Linux or CachyOS
 
-On an up-to-date x86-64 system, download the `.pkg.tar.zst` file and
-`SHA256SUMS` from the same [GitHub release](https://github.com/archcorsair/klap/releases).
-In a directory containing just those two files, run
+On an up-to-date x86-64 system, download the `.pkg.tar.zst` package,
+its matching `.sig` file and `klap.asc` from the same
+[GitHub release](https://github.com/archcorsair/klap/releases).
+Use a fresh directory for each release.
+
+### Verify a package
+
+Check the [Klap public key](https://archcorsair.github.io/klap/klap.asc)
+with `gpg --show-keys --fingerprint klap.asc`. Confirm that it contains
+one primary key with this fingerprint before relying on it.
+
+```text
+4C7E CBF2 7CAD 4ACA B816  8AC4 2CAB 1815 F746 8D40
+```
+
+These commands verify the detached signature in a separate directory,
+without adding a trusted key to your system pacman keyring.
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS &&
-  sudo pacman -U ./klap-*-x86_64.pkg.tar.zst
+mkdir verification &&
+  mv klap-*.pkg.tar.zst.sig verification/ &&
+  gpg --dearmor --output verification/klap.gpg klap.asc &&
+  gpgv --keyring ./verification/klap.gpg verification/klap-*.pkg.tar.zst.sig ./klap-*.pkg.tar.zst
+```
+
+You can also verify the GitHub attestation with the GitHub CLI. For **v0.1.0**,
+the [verification workflow](https://github.com/archcorsair/klap/actions/runs/49444151658)
+compared the existing package byte for byte with the original Actions artifact.
+
+```sh
+gh attestation verify ./klap-*.pkg.tar.zst -R archcorsair/klap \
+  --signer-workflow archcorsair/klap/.github/workflows/release.yml \
+  --predicate-type https://archcorsair.github.io/klap/attestations/artifact-match/v1
+```
+
+For later releases, omit the `--predicate-type` option to verify standard
+build provenance. Stop if any verification fails.
+
+### Install the verified package
+
+```sh
+sudo pacman -U ./klap-*.pkg.tar.zst
 ```
 
 Open **Klap** from the Plasma application menu. The package installs

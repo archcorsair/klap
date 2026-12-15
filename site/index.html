@@ -181,6 +181,21 @@
         color: var(--muted);
         font-weight: normal;
       }
+      #get-started details {
+        margin-top: 16px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      #get-started summary {
+        cursor: pointer;
+        color: var(--gold);
+      }
+      #get-started code {
+        display: block;
+        line-height: 1.6;
+        margin: 10px 0;
+        font-size: 13px;
+      }
       @media (max-width: 800px) {
         #get-started {
           grid-template-columns: 1fr;
@@ -505,6 +520,16 @@
               >Release notes &amp; checksums</a
             >
           </div>
+          <details>
+            <summary>Verify the download</summary>
+            <code>4C7E CBF2 7CAD 4ACA B816 8AC4 2CAB 1815 F746 8D40</code>
+            <div class="links">
+              <a href="klap.asc" download>Public key</a>
+              <a href="https://github.com/archcorsair/klap#verify-a-package"
+                >Verification guide</a
+              >
+            </div>
+          </details>
         </div>
         <div>
           <h3>Build from source</h3>

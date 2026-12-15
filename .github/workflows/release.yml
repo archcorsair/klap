@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to build (v0.1.0 verifies the original artifact instead)
+        description: Existing unpublished release tag to build
         required: true
         type: string
 
@@ -19,7 +19,6 @@ env:
 
 jobs:
   package:
-    if: inputs.tag != 'v0.1.0'
     runs-on: ubuntu-latest
     container: archlinux:base
     timeout-minutes: 30
@@ -59,13 +58,9 @@ jobs:
 
   publish:
     needs: package
-    if: >-
-      !cancelled() && (needs.package.result == 'success' ||
-      (inputs.tag == 'v0.1.0' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     environment: klap-signing
     permissions:
-      actions: read
       contents: write
       id-token: write
       attestations: write
@@ -73,21 +68,17 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        if: inputs.tag != 'v0.1.0'
         with:
           name: arch-release
 
-      # The first build predates signing. Never rebuild or replace its binary.
-      - name: Match v0.1.0 to the original Actions artifact
-        if: inputs.tag == 'v0.1.0'
+      - name: Reject an existing release before signing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/$GH_REPO/actions/artifacts/16833936729/zip" > original.zip
-          echo '9ef9bac38eb6c1e7d962e3b38921985c593dbd5bfbca16eacf8c07cfc6e4a6d7  original.zip' | sha256sum -c
-          unzip -q original.zip
-          gh release download v0.1.0 -p '*.pkg.tar.zst' -D published
-          cmp klap-0.1.0-1-x86_64.pkg.tar.zst published/klap-0.1.0-1-x86_64.pkg.tar.zst
+          if gh release view "$RELEASE_TAG" >/dev/null; then
+            echo "A release already exists for $RELEASE_TAG" >&2
+            exit 1
+          fi
 
       - name: Verify checksums and sign the Arch package
         env:
@@ -107,34 +98,11 @@ jobs:
           gpg --armor --export 4C7ECBF27CAD4ACAB8168AC42CAB1815F7468D40 > klap.asc
 
       - name: Attest build provenance
-        if: inputs.tag != 'v0.1.0'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: 'klap-*-x86_64.pkg.tar.zst'
 
-      - name: Attest the match with the original v0.1.0 build
-        if: inputs.tag == 'v0.1.0'
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: klap-0.1.0-1-x86_64.pkg.tar.zst
-          predicate-type: https://archcorsair.github.io/klap/attestations/artifact-match/v1
-          predicate: |
-            {
-              "release": "https://github.com/archcorsair/klap/releases/tag/v0.1.0",
-              "originalBuild": "https://github.com/archcorsair/klap/actions/runs/49441977969",
-              "artifactId": 16833936729,
-              "artifactSha256": "9ef9bac38eb6c1e7d962e3b38921985c593dbd5bfbca16eacf8c07cfc6e4a6d7",
-              "result": "Published package matches the original build artifact byte for byte."
-            }
-
-      - name: Attach signature to existing release
-        if: inputs.tag == 'v0.1.0'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload v0.1.0 klap-*.pkg.tar.zst.sig klap.asc
-
       - name: Publish signed assets for the existing tag
-        if: inputs.tag != 'v0.1.0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
